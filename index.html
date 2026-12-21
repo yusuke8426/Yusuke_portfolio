@@ -508,5 +508,201 @@
             });
         });
     </script>
+    <!-- === ここから後付けギミック（既存コード変更なし） === -->
+<style>
+  /* ヘッダー下部のスクロール進捗バー */
+  #scroll-progress-bar {
+    position: fixed;
+    top: 64px; /* ヘッダーの高さ(h-16)に合わせる */
+    left: 0;
+    height: 4px;
+    width: 0%;
+    background: linear-gradient(90deg, #FFE566, #A3F0C8, #9EE2FF);
+    border-bottom: 1.5px solid #222222;
+    z-index: 60;
+    pointer-events: none;
+    transition: width 0.08s linear;
+  }
+
+  /* 落書きモード用のキャンバス */
+  #doodle-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none; /* 通常時はクリックを邪魔しない */
+  }
+  #doodle-canvas.drawing-active {
+    pointer-events: auto;
+    cursor: crosshair;
+  }
+
+  /* 右下の落書きモード切替ボタン */
+  #doodle-toggle-btn {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 70;
+    background-color: #FFFFFF;
+    border: 2.5px solid #222222;
+    box-shadow: 4px 4px 0px #222222;
+    border-radius: 9999px;
+    padding: 8px 16px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+  }
+  #doodle-toggle-btn:hover {
+    transform: translate(-1px, -1px);
+  }
+  #doodle-toggle-btn.active {
+    background-color: #FFE566;
+  }
+
+  /* フッター周りの微細な浮遊アニメーション */
+  @keyframes footerFloat {
+    0%, 100% { transform: translateY(0px) rotate(-0.5deg); }
+    50% { transform: translateY(-6px) rotate(0.5deg); }
+  }
+  footer .sketch-card {
+    animation: footerFloat 5s ease-in-out infinite;
+  }
+</style>
+
+<div id="scroll-progress-bar"></div>
+<canvas id="doodle-canvas"></canvas>
+<button id="doodle-toggle-btn" type="button" aria-pressed="false">✎ 落書き ON/OFF</button>
+
+<script>
+  (() => {
+    // 1. ヘッダー下のスクロール進捗バー
+    const progressBar = document.getElementById('scroll-progress-bar');
+    const updateProgress = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      progressBar.style.width = `${ratio}%`;
+    };
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // 2. 落書き → 下に落ちる物理ギミック
+    const canvas = document.getElementById('doodle-canvas');
+    const ctx = canvas.getContext('2d');
+    const toggleBtn = document.getElementById('doodle-toggle-btn');
+
+    const colors = ['#222222', '#FF6B6B', '#20C997', '#339AF0', '#FAB005'];
+    let isDrawMode = false;
+    let isDrawing = false;
+    let currentStroke = null;
+    let fallingStrokes = [];
+
+    const resize = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    window.addEventListener('resize', resize);
+    resize();
+
+    toggleBtn.addEventListener('click', () => {
+      isDrawMode = !isDrawMode;
+      canvas.classList.toggle('drawing-active', isDrawMode);
+      toggleBtn.classList.toggle('active', isDrawMode);
+      toggleBtn.setAttribute('aria-pressed', String(isDrawMode));
+      toggleBtn.textContent = isDrawMode ? '✎ 描いて離すと落ちます (終了)' : '✎ 落書き ON/OFF';
+    });
+
+    const getPos = (e) => {
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    };
+
+    const startDraw = (e) => {
+      if (!isDrawMode) return;
+      isDrawing = true;
+      const pos = getPos(e);
+      currentStroke = {
+        points: [pos],
+        color: colors[Math.floor(Math.random() * colors.length)],
+        offsetY: 0,
+        vy: 0,
+        alpha: 1,
+        bounces: 0
+      };
+    };
+
+    const moveDraw = (e) => {
+      if (!isDrawing || !currentStroke) return;
+      if (e.cancelable) e.preventDefault();
+      currentStroke.points.push(getPos(e));
+    };
+
+    const endDraw = () => {
+      if (!isDrawing || !currentStroke) return;
+      isDrawing = false;
+      if (currentStroke.points.length > 1) {
+        fallingStrokes.push(currentStroke);
+      }
+      currentStroke = null;
+    };
+
+    canvas.addEventListener('mousedown', startDraw);
+    window.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: true });
+    window.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    const drawStroke = (s) => {
+      if (s.points.length < 2) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, s.alpha);
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(s.points[0].x, s.points[0].y + s.offsetY);
+      for (let i = 1; i < s.points.length; i++) {
+        ctx.lineTo(s.points[i].x, s.points[i].y + s.offsetY);
+      }
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (currentStroke) drawStroke(currentStroke);
+
+      const gravity = 0.55;
+      const floorY = canvas.height - 10;
+
+      fallingStrokes = fallingStrokes.filter((s) => {
+        s.vy += gravity;
+        s.offsetY += s.vy;
+
+        // 画面下端での簡易バウンド判定
+        const maxY = Math.max(...s.points.map((p) => p.y)) + s.offsetY;
+        if (maxY >= floorY) {
+          s.offsetY -= (maxY - floorY);
+          s.vy = -s.vy * 0.45;
+          s.bounces += 1;
+        }
+        if (s.bounces >= 2) {
+          s.alpha -= 0.025;
+        }
+
+        drawStroke(s);
+        return s.alpha > 0;
+      });
+
+      requestAnimationFrame(animate);
+    };
+    animate();
+  })();
+</script>
+<!-- === ここまで後付けギミック === -->
 </body>
 </html>
