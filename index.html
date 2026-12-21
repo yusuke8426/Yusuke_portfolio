@@ -834,5 +834,110 @@
   })();
 </script>
 <!-- === ここまで後付け：かわいいAI実績カード＆ポップアップ === -->
+    <!-- === ここから後付け：フッターをにぎやかにする装飾＆流れる帯 === -->
+<style>
+  /* フッターの黄色いボックス周りに置く装飾 */
+  footer .sketch-card {
+    position: relative;
+  }
+  .footer-deco-left,
+  .footer-deco-right {
+    position: absolute;
+    border: 2px solid #222222;
+    box-shadow: 3px 3px 0px #222222;
+    font-weight: 900;
+    font-size: 0.75rem;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .footer-deco-left {
+    background-color: #A3F0C8;
+    top: -16px;
+    left: -14px;
+    transform: rotate(-8deg);
+    animation: decoWiggleLeft 3.5s ease-in-out infinite;
+  }
+  .footer-deco-right {
+    background-color: #9EE2FF;
+    bottom: -14px;
+    right: -12px;
+    transform: rotate(6deg);
+    animation: decoWiggleRight 4s ease-in-out infinite;
+  }
+  @keyframes decoWiggleLeft {
+    0%, 100% { transform: rotate(-8deg) translateY(0); }
+    50% { transform: rotate(-4deg) translateY(-5px); }
+  }
+  @keyframes decoWiggleRight {
+    0%, 100% { transform: rotate(6deg) translateY(0); }
+    50% { transform: rotate(10deg) translateY(-4px); }
+  }
+
+  /* スマホで画面からはみ出さないように調整 */
+  @media (max-width: 640px) {
+    .footer-deco-left { left: 8px; top: -18px; }
+    .footer-deco-right { right: 8px; bottom: -16px; }
+  }
+
+  /* 一番下を横切る流れる帯（ティッカー） */
+  .footer-marquee-wrap {
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    overflow: hidden;
+    background-color: #222222;
+    color: #FDFBF5;
+    border-top: 2.5px solid #222222;
+    border-bottom: 2.5px solid #222222;
+    padding: 10px 0;
+    margin-top: 28px;
+  }
+  .footer-marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 22s linear infinite;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+  }
+  .footer-marquee-track span {
+    padding: 0 20px;
+  }
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+
+<script>
+  (() => {
+    const footer = document.getElementById('contact');
+    if (!footer) return;
+
+    // 1. 黄色いボックスに手描き風バッジを追加
+    const card = footer.querySelector('.sketch-card');
+    if (card) {
+      const leftBadge = document.createElement('div');
+      leftBadge.className = 'footer-deco-left';
+      leftBadge.textContent = '💬 カジュアル大歓迎！';
+
+      const rightBadge = document.createElement('div');
+      rightBadge.className = 'footer-deco-right';
+      rightBadge.textContent = '✨ 29卒 / 東京電機大学';
+
+      card.appendChild(leftBadge);
+      card.appendChild(rightBadge);
+    }
+
+    // 2. フッター一番下に流れる帯を追加
+    const marquee = document.createElement('div');
+    marquee.className = 'footer-marquee-wrap';
+    const text = '<span>★ PM・企画運営</span><span>● コミュニティ立ち上げ</span><span>★ 業務仕組み化（Notion / GAS）</span><span>● 関係者間の合意形成</span><span>★ 累計動員 1,500名+</span>';
+    marquee.innerHTML = `<div class="footer-marquee-track">${text}${text}${text}${text}</div>`;
+    footer.appendChild(marquee);
+  })();
+</script>
+<!-- === ここまで後付け：フッター装飾＆流れる帯 === -->
 </body>
 </html>
