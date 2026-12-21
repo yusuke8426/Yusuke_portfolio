@@ -704,5 +704,135 @@
   })();
 </script>
 <!-- === ここまで後付けギミック === -->
+    <!-- === ここから後付け：かわいいAI実績カード＆ポップアップ === -->
+<style>
+  @keyframes mascotFloat {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-10px) rotate(3deg); }
+  }
+  .ai-mascot-bounce {
+    display: inline-block;
+    animation: mascotFloat 2.4s ease-in-out infinite;
+    font-size: 3.2rem;
+    line-height: 1;
+  }
+  .ai-secret-card {
+    cursor: pointer;
+    background: #FFFDF2 !important;
+    border-style: dashed !important;
+  }
+  .ai-secret-card:hover .ai-mascot-bounce {
+    animation-duration: 0.55s;
+  }
+  /* ポップアップ（モーダル） */
+  #ai-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(34, 34, 34, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #ai-modal-overlay.open {
+    display: flex;
+  }
+  @keyframes modalPop {
+    0% { transform: scale(0.9) translateY(12px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  #ai-modal-box {
+    background-color: #FDFBF5;
+    background-image:
+      linear-gradient(to right, rgba(34, 34, 34, 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(34, 34, 34, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+    border: 3px solid #222222;
+    box-shadow: 8px 8px 0px #222222;
+    border-radius: 16px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+    animation: modalPop 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    position: relative;
+  }
+</style>
+
+<!-- ポップアップ本体 -->
+<div id="ai-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
+  <div id="ai-modal-box">
+    <button id="ai-modal-close" type="button" class="absolute top-4 right-4 bg-white border-2 border-ink w-8 h-8 rounded-full font-black shadow-[2px_2px_0px_#222] hover:bg-markerYellow">×</button>
+    <div class="inline-block bg-markerMint border-2 border-ink px-3 py-0.5 rounded-full text-xs font-black mb-2">SECRET NOTE</div>
+    <h3 id="ai-modal-title" class="text-xl sm:text-2xl font-black mb-4">AI活用・仕組み化の実績まとめ</h3>
+
+    <div class="space-y-3 text-sm leading-relaxed text-gray-800">
+      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
+        <p class="font-black mb-1">1. 業務自動化・データ連携</p>
+        <p class="text-xs sm:text-sm font-medium">Notion × Googleフォーム × GAS を連携し、タスク登録・進捗通知（Discord Webhook）や旭祭のシフト・部屋割り調整を自動化。GitHub ActionsとGeminiを用いた月次レポート自動化も構築。</p>
+      </div>
+      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
+        <p class="font-black mb-1">2. コミュニティ・イベントでのAI活用</p>
+        <p class="text-xs sm:text-sm font-medium">GoogleAI学生アンバサダー（2025年）として勉強会や広報ビジュアルを制作。Re:Tokyoでは画像生成ワークを含む体験設計を主催。</p>
+      </div>
+      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
+        <p class="font-black mb-1">3. 生成AIを使ったミニアプリ・制作物</p>
+        <p class="text-xs sm:text-sm font-medium">ブラウザゲーム（HTML/CSS/JS）やサーバーレスの暗号化QRチャット、AIエージェント連携に関するnote記事執筆など、手を動かして検証しています。</p>
+      </div>
+    </div>
+
+    <div class="mt-5 text-center">
+      <button id="ai-modal-close-bottom" type="button" class="bg-markerYellow border-2 border-ink px-6 py-2 rounded-full text-sm font-black shadow-[3px_3px_0px_#222] hover:translate-x-[-1px] hover:translate-y-[-1px]">
+        とじる
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const grid = document.getElementById('project-grid');
+    if (!grid) return;
+
+    // 空いている1マスに差し込むかわいいカード
+    const card = document.createElement('article');
+    card.className = 'project-item sketch-card ai-secret-card p-6 flex flex-col items-center justify-center text-center min-h-[240px]';
+    card.setAttribute('data-category', 'support');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.innerHTML = `
+      <div class="ai-mascot-bounce mb-3">🤖</div>
+      <span class="bg-markerYellow border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black mb-2">タップしてひらく！</span>
+      <h3 class="text-lg font-black mb-1">AI活用のひみつメモ</h3>
+      <p class="text-xs font-bold text-gray-600">業務自動化やちょっとした制作物のまとめ</p>
+    `;
+    grid.appendChild(card);
+
+    // モーダル開閉
+    const overlay = document.getElementById('ai-modal-overlay');
+    const closeTop = document.getElementById('ai-modal-close');
+    const closeBottom = document.getElementById('ai-modal-close-bottom');
+
+    const openModal = () => overlay.classList.add('open');
+    const closeModal = () => overlay.classList.remove('open');
+
+    card.addEventListener('click', openModal);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openModal();
+      }
+    });
+    closeTop.addEventListener('click', closeModal);
+    closeBottom.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) closeModal();
+    });
+  })();
+</script>
+<!-- === ここまで後付け：かわいいAI実績カード＆ポップアップ === -->
 </body>
 </html>
