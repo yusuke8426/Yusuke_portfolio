@@ -704,7 +704,7 @@
   })();
 </script>
 <!-- === ここまで後付けギミック === -->
-    <!-- === ここから後付け：かわいいAI実績カード＆ポップアップ === -->
+    <!-- === ここから後付け：かわいいAI実績カード＆動的デモ付きポップアップ === -->
 <style>
   @keyframes mascotFloat {
     0%, 100% { transform: translateY(0) rotate(-3deg); }
@@ -724,12 +724,13 @@
   .ai-secret-card:hover .ai-mascot-bounce {
     animation-duration: 0.55s;
   }
+
   /* ポップアップ（モーダル） */
   #ai-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(34, 34, 34, 0.55);
-    backdrop-filter: blur(2px);
+    background: rgba(34, 34, 34, 0.6);
+    backdrop-filter: blur(3px);
     z-index: 100;
     display: none;
     align-items: center;
@@ -740,7 +741,7 @@
     display: flex;
   }
   @keyframes modalPop {
-    0% { transform: scale(0.9) translateY(12px); opacity: 0; }
+    0% { transform: scale(0.92) translateY(14px); opacity: 0; }
     100% { transform: scale(1) translateY(0); opacity: 1; }
   }
   #ai-modal-box {
@@ -752,13 +753,72 @@
     border: 3px solid #222222;
     box-shadow: 8px 8px 0px #222222;
     border-radius: 16px;
-    max-width: 560px;
+    max-width: 620px;
     width: 100%;
-    max-height: 85vh;
+    max-height: 88vh;
     overflow-y: auto;
     padding: 24px;
-    animation: modalPop 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    animation: modalPop 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94);
     position: relative;
+  }
+
+  /* デモ用ボタン */
+  .demo-run-btn {
+    border: 2px solid #222222;
+    box-shadow: 2px 2px 0px #222222;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: #FFE566;
+    transition: transform 0.1s ease;
+    cursor: pointer;
+  }
+  .demo-run-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #222222;
+  }
+
+  /* デモ1: 自動化フローノード */
+  .flow-node {
+    border: 2px solid #222222;
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 0.7rem;
+    font-weight: 900;
+    background: #FFFFFF;
+    transition: all 0.25s ease;
+    text-align: center;
+  }
+  .flow-node.active-step {
+    background: #A3F0C8;
+    transform: translateY(-3px);
+    box-shadow: 3px 3px 0px #222222;
+  }
+  .flow-arrow {
+    font-weight: 900;
+    font-size: 0.85rem;
+    color: #999;
+    transition: color 0.25s ease;
+  }
+  .flow-arrow.active-step {
+    color: #222222;
+  }
+
+  /* デモ2: 生成グリッド */
+  .gen-tile {
+    height: 36px;
+    border: 1.5px solid #222222;
+    border-radius: 6px;
+    background: #EAE6DA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+  }
+  .gen-tile.revealed {
+    transform: scale(1.05);
   }
 </style>
 
@@ -766,22 +826,64 @@
 <div id="ai-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
   <div id="ai-modal-box">
     <button id="ai-modal-close" type="button" class="absolute top-4 right-4 bg-white border-2 border-ink w-8 h-8 rounded-full font-black shadow-[2px_2px_0px_#222] hover:bg-markerYellow">×</button>
-    <div class="inline-block bg-markerMint border-2 border-ink px-3 py-0.5 rounded-full text-xs font-black mb-2">SECRET NOTE</div>
-    <h3 id="ai-modal-title" class="text-xl sm:text-2xl font-black mb-4">AI活用・仕組み化の実績まとめ</h3>
+    <div class="inline-block bg-markerMint border-2 border-ink px-3 py-0.5 rounded-full text-xs font-black mb-2">SECRET NOTE / LIVE DEMO</div>
+    <h3 id="ai-modal-title" class="text-xl sm:text-2xl font-black mb-4">AI活用・仕組み化の実績デモ</h3>
 
-    <div class="space-y-3 text-sm leading-relaxed text-gray-800">
-      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
-        <p class="font-black mb-1">1. 業務自動化・データ連携</p>
-        <p class="text-xs sm:text-sm font-medium">Notion × Googleフォーム × GAS を連携し、タスク登録・進捗通知（Discord Webhook）や旭祭のシフト・部屋割り調整を自動化。GitHub ActionsとGeminiを用いた月次レポート自動化も構築。</p>
+    <div class="space-y-4 text-sm leading-relaxed text-gray-800">
+      
+      <!-- 1. 業務自動化フローデモ -->
+      <div class="bg-white border-2 border-ink rounded-xl p-4 shadow-[3px_3px_0px_#222]">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <p class="font-black">1. 業務自動化・データ連携</p>
+          <button id="btn-demo-flow" type="button" class="demo-run-btn">▶ 自動化を試す</button>
+        </div>
+        <p class="text-xs font-medium text-gray-700 mb-3">
+          Notion × Googleフォーム × GAS を連携し、タスク登録・Discord通知や旭祭のシフト・部屋割り調整を自動化。
+        </p>
+        <div class="bg-[#FDFBF5] border-2 border-dashed border-ink/40 rounded-lg p-3">
+          <div class="flex items-center justify-between gap-1">
+            <div class="flow-node flex-1" data-step="0">📝 Form</div>
+            <div class="flow-arrow" data-arrow="0">→</div>
+            <div class="flow-node flex-1" data-step="1">⚙️ GAS</div>
+            <div class="flow-arrow" data-arrow="1">→</div>
+            <div class="flow-node flex-1" data-step="2">🗂️ Notion</div>
+            <div class="flow-arrow" data-arrow="2">→</div>
+            <div class="flow-node flex-1" data-step="3">🔔 Discord</div>
+          </div>
+          <p id="flow-log" class="text-[11px] font-bold text-gray-600 mt-2 h-4 truncate">ボタンを押すとデータ連携の流れが動きます。</p>
+        </div>
       </div>
-      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
-        <p class="font-black mb-1">2. コミュニティ・イベントでのAI活用</p>
-        <p class="text-xs sm:text-sm font-medium">GoogleAI学生アンバサダー（2025年）として勉強会や広報ビジュアルを制作。Re:Tokyoでは画像生成ワークを含む体験設計を主催。</p>
+
+      <!-- 2. コミュニティ・イベント画像生成風デモ -->
+      <div class="bg-white border-2 border-ink rounded-xl p-4 shadow-[3px_3px_0px_#222]">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <p class="font-black">2. コミュニティ・イベントでのAI活用</p>
+          <button id="btn-demo-gen" type="button" class="demo-run-btn" style="background:#9EE2FF;">▶ 生成してみる</button>
+        </div>
+        <p class="text-xs font-medium text-gray-700 mb-3">
+          GoogleAI学生アンバサダー（2025年）での勉強会・広報制作や、Re:Tokyoでの「2050年の東京」画像生成ワークを主催。
+        </p>
+        <div class="bg-[#FDFBF5] border-2 border-dashed border-ink/40 rounded-lg p-3">
+          <div class="grid grid-cols-6 gap-1.5" id="gen-grid">
+            <div class="gen-tile">?</div><div class="gen-tile">?</div><div class="gen-tile">?</div>
+            <div class="gen-tile">?</div><div class="gen-tile">?</div><div class="gen-tile">?</div>
+          </div>
+          <p id="gen-status" class="text-[11px] font-bold text-gray-600 mt-2">Prompt: "2050年、AIと共生する東京の広場"</p>
+        </div>
       </div>
-      <div class="bg-white border-2 border-ink rounded-xl p-3.5 shadow-[3px_3px_0px_#222]">
-        <p class="font-black mb-1">3. 生成AIを使ったミニアプリ・制作物</p>
-        <p class="text-xs sm:text-sm font-medium">ブラウザゲーム（HTML/CSS/JS）やサーバーレスの暗号化QRチャット、AIエージェント連携に関するnote記事執筆など、手を動かして検証しています。</p>
+
+      <!-- 3. 遊べるミニ・ランナーゲームデモ -->
+      <div class="bg-white border-2 border-ink rounded-xl p-4 shadow-[3px_3px_0px_#222]">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <p class="font-black">3. 生成AIを使ったミニアプリ・制作物</p>
+          <button id="btn-demo-game" type="button" class="demo-run-btn" style="background:#A3F0C8;">▶ ジャンプ！</button>
+        </div>
+        <p class="text-xs font-medium text-gray-700 mb-2">
+          ブラウザゲーム（HTML/CSS/JS）や暗号化QRチャットなど、手を動かして検証。下の画面をクリックか「ジャンプ！」で遊べます！
+        </p>
+        <canvas id="mini-runner-canvas" width="520" height="86" class="w-full h-[86px] bg-[#FDFBF5] border-2 border-ink rounded-lg cursor-pointer"></canvas>
       </div>
+
     </div>
 
     <div class="mt-5 text-center">
@@ -797,7 +899,7 @@
     const grid = document.getElementById('project-grid');
     if (!grid) return;
 
-    // 空いている1マスに差し込むかわいいカード
+    // 空きマスに差し込むかわいいカード
     const card = document.createElement('article');
     card.className = 'project-item sketch-card ai-secret-card p-6 flex flex-col items-center justify-center text-center min-h-[240px]';
     card.setAttribute('data-category', 'support');
@@ -805,9 +907,9 @@
     card.setAttribute('role', 'button');
     card.innerHTML = `
       <div class="ai-mascot-bounce mb-3">🤖</div>
-      <span class="bg-markerYellow border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black mb-2">タップしてひらく！</span>
+      <span class="bg-markerYellow border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black mb-2">クリックで動くデモを見る！</span>
       <h3 class="text-lg font-black mb-1">AI活用のひみつメモ</h3>
-      <p class="text-xs font-bold text-gray-600">業務自動化やちょっとした制作物のまとめ</p>
+      <p class="text-xs font-bold text-gray-600">自動化フロー＆ミニゲームの体験デモ</p>
     `;
     grid.appendChild(card);
 
@@ -815,7 +917,6 @@
     const overlay = document.getElementById('ai-modal-overlay');
     const closeTop = document.getElementById('ai-modal-close');
     const closeBottom = document.getElementById('ai-modal-close-bottom');
-
     const openModal = () => overlay.classList.add('open');
     const closeModal = () => overlay.classList.remove('open');
 
@@ -831,9 +932,123 @@
     overlay.addEventListener('click', (e) => {
       if (e.target === overlay) closeModal();
     });
+
+    // === デモ1: 自動化フロー ===
+    const btnFlow = document.getElementById('btn-demo-flow');
+    const flowLog = document.getElementById('flow-log');
+    const flowMessages = [
+      '1/4 フォーム送信を検知しました…',
+      '2/4 GASでデータを整形・割り当て計算中…',
+      '3/4 Notion DBに自動登録完了！',
+      '4/4 Discordへ通知を送信しました 🎉'
+    ];
+    let flowTimer = null;
+    btnFlow.addEventListener('click', () => {
+      if (flowTimer) clearInterval(flowTimer);
+      document.querySelectorAll('.flow-node, .flow-arrow').forEach(el => el.classList.remove('active-step'));
+      let step = 0;
+      const runStep = () => {
+        if (step >= 4) {
+          clearInterval(flowTimer);
+          flowTimer = null;
+          return;
+        }
+        const node = document.querySelector(`.flow-node[data-step="${step}"]`);
+        const arrow = document.querySelector(`.flow-arrow[data-arrow="${step - 1}"]`);
+        if (node) node.classList.add('active-step');
+        if (arrow) arrow.classList.add('active-step');
+        flowLog.textContent = flowMessages[step];
+        step++;
+      };
+      runStep();
+      flowTimer = setInterval(runStep, 550);
+    });
+
+    // === デモ2: 画像生成風タイル ===
+    const btnGen = document.getElementById('btn-demo-gen');
+    const genGrid = document.getElementById('gen-grid');
+    const genStatus = document.getElementById('gen-status');
+    const palettes = ['#FFE566', '#A3F0C8', '#9EE2FF', '#FFC2D1', '#FFD8A8', '#D0BFFF'];
+    const icons = ['🏙️', '🌳', '🚄', '🤖', '☀️', '✨'];
+    btnGen.addEventListener('click', () => {
+      const tiles = genGrid.querySelectorAll('.gen-tile');
+      tiles.forEach(t => {
+        t.textContent = '…';
+        t.style.backgroundColor = '#EAE6DA';
+        t.classList.remove('revealed');
+      });
+      genStatus.textContent = 'Generating visual concept...';
+      tiles.forEach((tile, i) => {
+        setTimeout(() => {
+          tile.textContent = icons[(i + Math.floor(Math.random() * icons.length)) % icons.length];
+          tile.style.backgroundColor = palettes[(i + Math.floor(Math.random() * palettes.length)) % palettes.length];
+          tile.classList.add('revealed');
+          if (i === tiles.length - 1) {
+            genStatus.textContent = '完了！Re:Tokyoのワーク体験イメージを再現しました ✨';
+          }
+        }, 160 * (i + 1));
+      });
+    });
+
+    // === デモ3: 超ミニ・ランナーゲーム ===
+    const gCanvas = document.getElementById('mini-runner-canvas');
+    const gCtx = gCanvas.getContext('2d');
+    const btnGame = document.getElementById('btn-demo-game');
+    let py = 56, pvy = 0, obsX = 520, score = 0;
+    const groundY = 66;
+
+    const jump = () => {
+      if (py >= groundY - 20) pvy = -8.8;
+    };
+    btnGame.addEventListener('click', jump);
+    gCanvas.addEventListener('click', jump);
+
+    const loopGame = () => {
+      if (overlay.classList.contains('open')) {
+        gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+        // 地面
+        gCtx.strokeStyle = '#222222';
+        gCtx.lineWidth = 2;
+        gCtx.beginPath();
+        gCtx.moveTo(0, groundY + 1);
+        gCtx.lineTo(gCanvas.width, groundY + 1);
+        gCtx.stroke();
+
+        // プレイヤー（四角いロボット風）
+        pvy += 0.55;
+        py += pvy;
+        if (py > groundY - 20) {
+          py = groundY - 20;
+          pvy = 0;
+        }
+        gCtx.fillStyle = '#FFE566';
+        gCtx.fillRect(48, py, 20, 20);
+        gCtx.strokeRect(48, py, 20, 20);
+        gCtx.fillStyle = '#222222';
+        gCtx.fillRect(60, py + 5, 4, 4);
+
+        // 障害物
+        obsX -= 3.6;
+        if (obsX < -16) {
+          obsX = gCanvas.width + Math.random() * 80;
+          score += 1;
+        }
+        gCtx.fillStyle = '#A3F0C8';
+        gCtx.fillRect(obsX, groundY - 18, 14, 18);
+        gCtx.strokeRect(obsX, groundY - 18, 14, 18);
+
+        // スコア
+        gCtx.fillStyle = '#222222';
+        gCtx.font = 'bold 12px sans-serif';
+        gCtx.fillText(`SCORE: ${score}`, 440, 20);
+      }
+      requestAnimationFrame(loopGame);
+    };
+    loopGame();
   })();
 </script>
-<!-- === ここまで後付け：かわいいAI実績カード＆ポップアップ === -->
+<!-- === ここまで後付け：かわいいAI実績カード＆動的デモ付きポップアップ === -->
     <!-- === ここから後付け：フッターをにぎやかにする装飾＆流れる帯 === -->
 <style>
   /* フッターの黄色いボックス周りに置く装飾 */
