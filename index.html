@@ -1,1 +1,515 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>福嶋 勇介 | ポートフォリオ（PM・企画運営・コミュニティ）</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Kaku Gothic New & Space Grotesk (for playful accents) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Kaku Gothic New"', 'sans-serif'],
+                        accent: ['"Space Grotesk"', '"Zen Kaku Gothic New"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FDFBF5',
+                        ink: '#222222',
+                        markerYellow: '#FFE566',
+                        markerMint: '#A3F0C8',
+                        markerSky: '#9EE2FF',
+                        markerPink: '#FFC2D1',
+                    }
+                }
+            }
+        }
+    </script>
 
+    <style>
+        /* 方眼ノート背景 */
+        body {
+            background-color: #FDFBF5;
+            background-image: 
+                linear-gradient(to right, rgba(34, 34, 34, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(34, 34, 34, 0.06) 1px, transparent 1px);
+            background-size: 24px 24px;
+            color: #222222;
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ネオブルータリズム / 手描き風カード */
+        .sketch-card {
+            background-color: #FFFFFF;
+            border: 2.5px solid #222222;
+            box-shadow: 5px 5px 0px #222222;
+            border-radius: 12px 14px 12px 16px / 14px 12px 16px 12px;
+            transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), box-shadow 0.2s ease;
+        }
+
+        .sketch-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 7px 7px 0px #222222;
+        }
+
+        /* 蛍光マーカー風アンダーライン */
+        .marker-yellow {
+            background: linear-gradient(transparent 55%, #FFE566 55%);
+            padding: 0 2px;
+        }
+        .marker-mint {
+            background: linear-gradient(transparent 55%, #A3F0C8 55%);
+            padding: 0 2px;
+        }
+        .marker-sky {
+            background: linear-gradient(transparent 55%, #9EE2FF 55%);
+            padding: 0 2px;
+        }
+
+        /* ラインボイル（微細な揺れ）アニメーション */
+        @keyframes lineBoil {
+            0% { transform: rotate(-0.8deg) translate(0px, 0px); }
+            25% { transform: rotate(0.6deg) translate(0.5px, -0.5px); }
+            50% { transform: rotate(-0.4deg) translate(-0.5px, 0.5px); }
+            75% { transform: rotate(0.8deg) translate(0.5px, 0.5px); }
+            100% { transform: rotate(-0.8deg) translate(0px, 0px); }
+        }
+
+        .boil-badge {
+            display: inline-block;
+            animation: lineBoil 4.5s infinite ease-in-out;
+        }
+
+        .boil-hover:hover {
+            animation: lineBoil 0.4s infinite steps(2, end);
+        }
+
+        /* 付箋風デザイン */
+        .sticky-note {
+            border: 2.5px solid #222222;
+            box-shadow: 4px 4px 0px #222222;
+            position: relative;
+        }
+        .sticky-note::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 18px;
+            background-color: rgba(255, 255, 255, 0.75);
+            border: 1.5px dashed #222222;
+        }
+
+        /* フィルターボタン */
+        .filter-btn {
+            border: 2px solid #222222;
+            box-shadow: 3px 3px 0px #222222;
+            transition: all 0.15s ease;
+        }
+        .filter-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #222222;
+        }
+        .filter-btn.active {
+            background-color: #222222;
+            color: #FFFFFF;
+            box-shadow: 0px 0px 0px #222222;
+            transform: translate(2px, 2px);
+        }
+
+        /* プロジェクトカードのフェード表示 */
+        .project-item {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .project-item.hidden-card {
+            display: none;
+        }
+
+        /* セクション見出し英語タグ */
+        .section-tag {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 2px solid #222222;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            display: inline-block;
+            box-shadow: 2px 2px 0px #222222;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-markerYellow selection:text-ink">
+
+    <!-- ナビゲーションヘッダー -->
+    <header class="sticky top-0 z-50 bg-cream/90 backdrop-blur-sm border-b-2 border-ink">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <a href="#" class="font-accent font-bold text-lg sm:text-xl flex items-center gap-2 boil-hover">
+                <span class="bg-markerYellow border-2 border-ink px-2 py-0.5 rounded-md shadow-[2px_2px_0px_#222]">YF</span>
+                <span>福嶋 勇介</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm font-bold">
+                <a href="#about" class="hover:underline decoration-2 underline-offset-4">強み・経歴</a>
+                <a href="#projects" class="hover:underline decoration-2 underline-offset-4">主催・統括</a>
+                <a href="#community" class="hover:underline decoration-2 underline-offset-4">コミュニティ</a>
+                <a href="#contact" class="bg-markerMint border-2 border-ink px-4 py-1.5 rounded-full shadow-[2px_2px_0px_#222] hover:translate-x-[-1px] hover:translate-y-[-1px] transition-transform">連絡する</a>
+            </nav>
+            <a href="#projects" class="md:hidden bg-markerYellow border-2 border-ink px-3 py-1 rounded-full text-xs font-bold shadow-[2px_2px_0px_#222]">
+                実績を見る
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
+
+        <!-- 1. ヒーローセクション -->
+        <section class="relative pt-4">
+            <div class="space-y-6">
+                <div class="boil-badge">
+                    <span class="inline-flex items-center gap-2 bg-markerSky border-2 border-ink px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-[3px_3px_0px_#222]">
+                        <span>●</span> 東京電機大学 2年 / 29卒 / PM・企画運営・コミュニティ
+                    </span>
+                </div>
+
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black leading-[1.25] tracking-tight">
+                    「<span class="marker-yellow">カオスな現場</span>を仕組み化し、<br class="hidden sm:block">プロジェクトを<span class="marker-mint">前に進める</span>。」
+                </h1>
+
+                <div class="sketch-card p-6 sm:p-8 bg-white max-w-3xl relative">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mb-3">
+                        <h2 class="text-2xl sm:text-3xl font-black">福嶋 勇介</h2>
+                        <span class="font-accent text-sm sm:text-base font-bold text-gray-600">Yusuke Fukushima</span>
+                    </div>
+                    <p class="text-sm sm:text-base leading-relaxed text-gray-800 font-medium">
+                        大規模イベントの全体統括から学生コミュニティの立ち上げまで、企画立案だけでなく
+                        <strong class="font-bold text-ink">「関係者間の合意形成」</strong>と
+                        <strong class="font-bold text-ink">「再現性のあるオペレーション構築」</strong>を強みとしています。<br>
+                        1年目は「AI」を主軸にイベントやコミュニティを牽引し、2年目は「地域コミュニティ活性化 × 学祭」へと活動の幅を広げています。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. インパクト指標（付箋風 KPI） -->
+        <section aria-label="Impact Numbers">
+            <div class="mb-6 flex items-center gap-3">
+                <span class="section-tag bg-markerYellow">IMPACT</span>
+                <h2 class="text-xl sm:text-2xl font-black">これまでの動員・運営規模</h2>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                <div class="sticky-note bg-markerYellow p-5 rounded-lg -rotate-1 hover:rotate-0 transition-transform">
+                    <p class="text-xs sm:text-sm font-bold mb-1">主催イベント累計動員</p>
+                    <p class="font-accent text-3xl sm:text-4xl font-black">100<span class="text-lg sm:text-xl font-sans ml-1">名+</span></p>
+                </div>
+                <div class="sticky-note bg-markerMint p-5 rounded-lg rotate-1 hover:rotate-0 transition-transform">
+                    <p class="text-xs sm:text-sm font-bold mb-1">共催イベント累計動員</p>
+                    <p class="font-accent text-3xl sm:text-4xl font-black">400<span class="text-lg sm:text-xl font-sans ml-1">名+</span></p>
+                </div>
+                <div class="sticky-note bg-markerSky p-5 rounded-lg -rotate-1 hover:rotate-0 transition-transform">
+                    <p class="text-xs sm:text-sm font-bold mb-1">運営参加イベント累計</p>
+                    <p class="font-accent text-3xl sm:text-4xl font-black">1,000<span class="text-lg sm:text-xl font-sans ml-1">名+</span></p>
+                </div>
+                <div class="sticky-note bg-markerPink p-5 rounded-lg rotate-1 hover:rotate-0 transition-transform">
+                    <p class="text-xs sm:text-sm font-bold mb-1">コミュニティ運営規模</p>
+                    <p class="font-accent text-3xl sm:text-4xl font-black">200<span class="text-lg sm:text-xl font-sans ml-1">名規模</span></p>
+                    <p class="text-[11px] font-bold mt-1">運営4名チーム統括など</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 強み & タイムライン -->
+        <section id="about" class="scroll-mt-24">
+            <div class="mb-6 flex items-center gap-3">
+                <span class="section-tag bg-markerMint">ABOUT & STRENGTHS</span>
+                <h2 class="text-xl sm:text-2xl font-black">3つの強み</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Strength 01 -->
+                <div class="sketch-card p-6 flex flex-col justify-between bg-white">
+                    <div>
+                        <span class="font-accent text-3xl font-black marker-yellow inline-block mb-3">01</span>
+                        <h3 class="text-lg font-black mb-2">企画〜当日統括の推進力</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            ゼロからのイベント設計、会場オペレーション、当日の動線管理まで一気通貫でリード。不測の事態でも現場が止まらない進行を作ります。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Strength 02 -->
+                <div class="sketch-card p-6 flex flex-col justify-between bg-white">
+                    <div>
+                        <span class="font-accent text-3xl font-black marker-mint inline-block mb-3">02</span>
+                        <h3 class="text-lg font-black mb-2">再現性のある仕組み化</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            属人化していた業務の優先ルールを策定。スプレッドシートやNotionを用いた引き継ぎ整備により、次回以降も誰でも回せる体制を構築します。
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Strength 03 -->
+                <div class="sketch-card p-6 flex flex-col justify-between bg-white">
+                    <div>
+                        <span class="font-accent text-3xl font-black marker-sky inline-block mb-3">03</span>
+                        <h3 class="text-lg font-black mb-2">多様なステークホルダー調整</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            協賛企業、自治体、外部の学生団体、大学側など立場が異なる関係者間の論点を整理し、納得感のある合意形成を前に進めます。
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活動タイムラインメモ -->
+            <div class="mt-6 sketch-card p-4 sm:p-5 bg-[#FFFDF2] border-dashed flex flex-col sm:flex-row sm:items-center gap-3 text-sm font-bold">
+                <span class="bg-ink text-white px-2.5 py-1 rounded text-xs w-fit font-accent">TIMELINE</span>
+                <p class="text-gray-800">
+                    大学1年目：生成AIを主軸としたイベント企画・学生コミュニティ運営 → 
+                    大学2年目：地域コミュニティ活性化（杉並・足立） × 大学祭統括へ展開中
+                </p>
+            </div>
+        </section>
+
+        <!-- 4. プロジェクト一覧（カテゴリーフィルター付き） -->
+        <section id="projects" class="scroll-mt-24">
+            <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="section-tag bg-markerSky">PROJECTS</span>
+                    <h2 class="text-xl sm:text-2xl font-black">主なプロジェクト・実績</h2>
+                </div>
+
+                <!-- フィルターボタン -->
+                <div class="flex flex-wrap gap-2" role="tablist" aria-label="プロジェクトカテゴリー">
+                    <button class="filter-btn active bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold" data-filter="all">すべて</button>
+                    <button class="filter-btn bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold" data-filter="organizer">主催・統括</button>
+                    <button class="filter-btn bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold" data-filter="community">コミュニティ</button>
+                    <button class="filter-btn bg-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold" data-filter="support">運営サポート</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="project-grid">
+                
+                <!-- Re:Tokyo -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="organizer">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerYellow border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">企画・主催</span>
+                            <span class="text-xs font-bold text-gray-600">2025年11月27日開催 / イノコムスクエア / 定員100名</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-2">Re:Tokyo – powered by Genspark</h3>
+                        <p class="text-xs font-bold text-gray-500 mb-3">無料東京AI対面イベント（主催：AirCle・Neurabit / 協賛：Genspark）</p>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium mb-4">
+                            企画立案から集客、協賛連携、当日運営まで一貫して手がけた体験型AIイベント。「2050年の東京をデザインする」をテーマに、リサーチ〜構想〜発表までの体験設計と場づくりを推進しました。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-gray-200">
+                        <a href="https://gmzgitys.gensparkspace.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerYellow border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            公式サイト ↗
+                        </a>
+                        <a href="https://gensparkstudent.peatix.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerYellow border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            Peatixページ ↗
+                        </a>
+                        <a href="https://plai-ai.co.jp/business/05-events/retokyo-genspark/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerYellow border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            開催レポート ↗
+                        </a>
+                    </div>
+                </article>
+
+                <!-- あだち大学フェス -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="organizer">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerMint border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">会場責任者</span>
+                            <span class="text-xs font-bold text-gray-600">実行コミュニティ約20名弱（4部門の1つ）</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-3">あだち大学フェス</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium mb-4">
+                            複数大学が連携する地域イベントにおいて、4部門の1つである「会場責任者」を担当。当日の来場者動線設計、会場オペレーションの全体統括、スタッフ間の連携を牽引しました。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-gray-200">
+                        <a href="https://adagakufes.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerMint border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            あだち大学フェス 公式サイト ↗
+                        </a>
+                    </div>
+                </article>
+
+                <!-- すぎなみU30 -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="organizer">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerSky border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">競技責任者</span>
+                            <span class="text-xs font-bold text-gray-600">自治体連携プロジェクト（約40名弱）</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-2">すぎなみU30ミーティング2026</h3>
+                        <p class="text-xs font-bold text-gray-500 mb-3">「すぎなみ みんなの大運動会」企画・実行</p>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium mb-4">
+                            杉並区の若者向け地域活性化プロジェクト。5名のリードのうち競技責任者を担当し、セシオン杉並での継続的な議論を経て、2026年10月開催の大運動会の企画・実行を推進しました。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-gray-200">
+                        <a href="https://www.city.suginami.tokyo.jp/motto/kodomo/29597.html" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerSky border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            杉並区公式ページ ↗
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 第15回旭祭 -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="organizer">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerPink border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">総務局 部屋割り担責</span>
+                            <span class="text-xs font-bold text-gray-600">大規模大学祭 業務改善・調整</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-3">東京電機大学 第15回旭祭</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium mb-4">
+                            全参加団体の部屋割り・パーティション配置における優先ルール策定、調整業務、Notionでの引き継ぎマニュアル整備を担当。属人化していた業務を解消し、次回以降も回る仕組みを構築しました。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-gray-200">
+                        <a href="https://www.sg.dendai.ac.jp/s1j-asahisai/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerPink border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            第15回旭祭 公式サイト ↗
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Google学生リードアンバサダー -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="community">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerYellow border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">立ち上げ・運営</span>
+                            <span class="text-xs font-bold text-gray-600">100名超規模</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-2">Google学生リードアンバサダー / 委員会委員長</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            学生コミュニティ「アンバサダーの遊び場」を共同立ち上げ・運営。100名を超える学生が参加するコミュニティの企画・活性化・運営体制づくりをリードしています。
+                        </p>
+                    </div>
+                </article>
+
+                <!-- Aircle -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="community">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerMint border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">イベント企画部 責任者</span>
+                            <span class="text-xs font-bold text-gray-600">約200名規模 / 運営4名統括</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-2">学生団体Aircle</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            約200名規模の学生コミュニティにてイベント企画部の責任者を担当。運営メンバー4名のチームを統括し、定期イベントの企画立案・タスク進行・当日の場づくりを推進しました。
+                        </p>
+                    </div>
+                </article>
+
+                <!-- 東京AI祭2025 -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="support">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerSky border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">当日運営サポート</span>
+                            <span class="text-xs font-bold text-gray-600">大規模AIイベント</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-3">東京AI祭2025</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium mb-4">
+                            当日運営サポートメンバーとして参画。来場者対応や会場進行の円滑化など、大規模イベントの裏側を支えるオペレーションに従事しました。
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 pt-3 border-t-2 border-dashed border-gray-200">
+                        <a href="https://www.aisai.tokyo/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-cream hover:bg-markerSky border-2 border-ink px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                            東京AI祭2025 公式サイト ↗
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 積水ハウス -->
+                <article class="project-item sketch-card p-6 bg-white flex flex-col justify-between" data-category="support">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <span class="bg-markerPink border-2 border-ink px-2.5 py-0.5 rounded-full text-xs font-black">企画運営サポート</span>
+                            <span class="text-xs font-bold text-gray-600">企業連携イベント</span>
+                        </div>
+                        <h3 class="text-xl font-black mb-3">積水ハウス開催 企業連携イベント</h3>
+                        <p class="text-sm leading-relaxed text-gray-700 font-medium">
+                            企業連携イベントの企画運営に参画。企業側・参加者双方の視点に立った進行や場の運営サポートを経験しました。
+                        </p>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- 5. 業務改善・推進のための手段（Minimal Tech Note） -->
+        <section id="community" class="scroll-mt-24">
+            <div class="sketch-card p-6 sm:p-8 bg-[#F4F9F6]">
+                <div class="flex items-center gap-3 mb-4">
+                    <span class="section-tag bg-white">TOOLS & BACKGROUND</span>
+                    <h2 class="text-lg sm:text-xl font-black">業務改善・推進のための手段</h2>
+                </div>
+                <p class="text-sm sm:text-base leading-relaxed text-gray-800 font-medium">
+                    技術そのものを目的とするのではなく、現場の課題を解決し「業務を仕組み化するための手段」として 
+                    <strong class="font-bold marker-yellow">Notion</strong> や 
+                    <strong class="font-bold marker-mint">Google Workspace（Forms / Sheets / GAS）</strong> 
+                    を活用した自動化・引き継ぎ整備が得意です。<br class="hidden sm:block">
+                    大学ではロボット・メカトロニクスを専攻しており、現場志向のものづくり視点も持ち合わせています。
+                </p>
+            </div>
+        </section>
+
+        <!-- 6. フッター / コンタクト -->
+        <footer id="contact" class="pt-6 pb-12 text-center space-y-6">
+            <div class="sketch-card p-8 sm:p-10 bg-markerYellow max-w-2xl mx-auto">
+                <h2 class="text-2xl sm:text-3xl font-black mb-3">お気軽にお話ししましょう！</h2>
+                <p class="text-sm sm:text-base font-bold leading-relaxed mb-2">
+                    カジュアルな情報交換・企画やPMに関するお話、<br class="hidden sm:block">
+                    お気軽にYOUTRUSTよりご連絡ください！
+                </p>
+                <p class="text-xs font-bold text-ink/70 mt-4">
+                    ※ 本ページはポートフォリオ概要です。詳細はお気軽にお尋ねください。
+                </p>
+            </div>
+            <p class="font-accent text-xs sm:text-sm font-bold text-gray-600">
+                © 2026 福嶋 勇介 / Yusuke Fukushima
+            </p>
+        </footer>
+
+    </main>
+
+    <!-- 軽量フィルタースクリプト -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const buttons = document.querySelectorAll('.filter-btn');
+            const cards = document.querySelectorAll('.project-item');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // ボタンのアクティブ状態切り替え
+                    buttons.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.getAttribute('data-filter');
+
+                    // カードの表示・非表示切り替え
+                    cards.forEach(card => {
+                        const category = card.getAttribute('data-category');
+                        if (filter === 'all' || category === filter) {
+                            card.classList.remove('hidden-card');
+                        } else {
+                            card.classList.add('hidden-card');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+```
